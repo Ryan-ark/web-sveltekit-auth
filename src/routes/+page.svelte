@@ -18,11 +18,15 @@
 		</p>
 
 		<div class="mt-8 flex flex-wrap gap-3">
-			<a href="/projects/create">
-				<Button>Create a project</Button>
-			</a>
+			{#if data.auth.permissions.canCreateProjects}
+				<a href="/projects/create">
+					<Button>Create a project</Button>
+				</a>
+			{/if}
 			<a href="/projects">
-				<Button variant="ghost">Browse projects</Button>
+				<Button variant={data.auth.permissions.canCreateProjects ? 'ghost' : 'primary'}
+					>Browse projects</Button
+				>
 			</a>
 		</div>
 	</div>

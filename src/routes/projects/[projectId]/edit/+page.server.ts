@@ -3,13 +3,16 @@ import { error, fail, isRedirect, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
 import { projectStatuses } from '$config/app';
+import { requirePermission } from '$server/auth/guards';
 import { projectService } from '$server/features/projects/project.service';
 import { getHttpErrorDetails } from '$server/shared/errors/http-error-map';
 
-export const load: PageServerLoad = async ({ params }) => {
+export const load: PageServerLoad = async (event) => {
+	requirePermission(event, 'edit-projects');
+
 	try {
 		return {
-			project: await projectService.getProject(params.projectId),
+			project: await projectService.getProject(event.params.projectId),
 			statuses: projectStatuses
 		};
 	} catch (caught) {
@@ -19,7 +22,9 @@ export const load: PageServerLoad = async ({ params }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, params }) => {
+	default: async (event) => {
+		const actor = requirePermission(event, 'edit-projects');
+		const { request, params } = event;
 		const formData = await request.formData();
 		const values = {
 			id: params.projectId,
@@ -29,7 +34,7 @@ export const actions: Actions = {
 		};
 
 		try {
-			await projectService.updateProject(values);
+			await projectService.updateProject(actor, values);
 			throw redirect(303, `/projects/${params.projectId}`);
 		} catch (caught) {
 			if (isRedirect(caught)) {

@@ -1,11 +1,52 @@
 import 'dotenv/config';
 
+import { betterAuth } from 'better-auth';
+import { eq } from 'drizzle-orm';
+
 import { closeDbConnections } from '../src/lib/server/db/client';
+import { getDb } from '../src/lib/server/db/client';
+import { users } from '../src/lib/server/db/schema';
 import { projectRepository } from '../src/lib/server/features/projects/project.repository';
 import { projectService } from '../src/lib/server/features/projects/project.service';
 import { taskService } from '../src/lib/server/features/tasks/task.service';
+import { getServerEnv } from '../src/lib/config/env.server';
+import { getAuthOptions } from '../src/lib/server/auth/options';
+
+async function ensureBootstrapAdmin() {
+	const env = getServerEnv();
+	const auth = betterAuth(getAuthOptions());
+
+	if (!env.BOOTSTRAP_ADMIN_EMAIL || !env.BOOTSTRAP_ADMIN_PASSWORD) {
+		return;
+	}
+
+	const db = getDb();
+	const [existingAdmin] = await db
+		.select({ id: users.id })
+		.from(users)
+		.where(eq(users.email, env.BOOTSTRAP_ADMIN_EMAIL))
+		.limit(1);
+
+	if (existingAdmin) {
+		console.info('Admin bootstrap skipped: admin account already exists.');
+		return;
+	}
+
+	await auth.api.createUser({
+		body: {
+			email: env.BOOTSTRAP_ADMIN_EMAIL,
+			password: env.BOOTSTRAP_ADMIN_PASSWORD,
+			name: env.BOOTSTRAP_ADMIN_NAME || 'Project Pulse Admin',
+			role: 'admin'
+		}
+	});
+
+	console.info('Bootstrap admin created successfully.');
+}
 
 async function seed() {
+	await ensureBootstrapAdmin();
+
 	const existingProjects = await projectRepository.findAll();
 
 	if (existingProjects.length > 0) {

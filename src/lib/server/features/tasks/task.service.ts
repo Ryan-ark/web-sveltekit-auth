@@ -6,9 +6,12 @@ import {
 import { taskQueries } from './task.queries';
 import { taskRepository } from './task.repository';
 
+import type { AuthActor } from '$server/auth/permissions';
+import { canManageTasks } from '$server/auth/permissions';
 import { projectRepository } from '$server/features/projects/project.repository';
 import {
 	NotFoundError,
+	AuthorizationError,
 	ValidationError
 } from '$server/shared/errors/app-error';
 
@@ -17,7 +20,11 @@ export const taskService = {
 		return taskQueries.listTasksByProjectId(projectId);
 	},
 
-	async createTask(input: unknown) {
+	async createTask(actor: AuthActor, input: unknown) {
+		if (!canManageTasks(actor.role)) {
+			throw new AuthorizationError();
+		}
+
 		const parsed = createTaskSchema.safeParse(input);
 
 		if (!parsed.success) {
@@ -37,7 +44,11 @@ export const taskService = {
 		return taskRepository.insert(parsed.data);
 	},
 
-	async updateTask(input: unknown) {
+	async updateTask(actor: AuthActor, input: unknown) {
+		if (!canManageTasks(actor.role)) {
+			throw new AuthorizationError();
+		}
+
 		const parsed = updateTaskSchema.safeParse(input);
 
 		if (!parsed.success) {
@@ -55,7 +66,11 @@ export const taskService = {
 		return updated;
 	},
 
-	async deleteTask(input: unknown) {
+	async deleteTask(actor: AuthActor, input: unknown) {
+		if (!canManageTasks(actor.role)) {
+			throw new AuthorizationError();
+		}
+
 		const parsed = deleteTaskSchema.safeParse(input);
 
 		if (!parsed.success) {

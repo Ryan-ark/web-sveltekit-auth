@@ -70,13 +70,17 @@
 			</div>
 
 			<div class="mt-8 flex flex-wrap gap-3">
-				<a href={`/projects/${data.project.id}/edit`}>
-					<Button>Edit project</Button>
-				</a>
+				{#if data.auth.role === 'admin' || data.auth.role === 'manager'}
+					<a href={`/projects/${data.project.id}/edit`}>
+						<Button>Edit project</Button>
+					</a>
+				{/if}
 
-				<form method="POST" action={`/projects/${data.project.id}/delete`}>
-					<Button type="submit" variant="danger">Delete project</Button>
-				</form>
+				{#if data.auth.role === 'admin'}
+					<form method="POST" action={`/projects/${data.project.id}/delete`}>
+						<Button type="submit" variant="danger">Delete project</Button>
+					</form>
+				{/if}
 			</div>
 		</article>
 
@@ -170,16 +174,18 @@
 								<p class="text-xs uppercase tracking-[0.16em] text-muted">
 									{task.completed ? 'Completed' : 'Open'} task
 								</p>
-								<div class="flex flex-wrap gap-3">
-									<Button type="submit" variant="secondary">Save task</Button>
-									<button
-										class="inline-flex items-center justify-center rounded-full border border-line px-4 py-2.5 text-sm font-semibold text-danger transition hover:bg-danger/5"
-										type="submit"
-										formaction="?/deleteTask"
-									>
-										Delete task
-									</button>
-								</div>
+								{#if data.auth.role === 'admin' || data.auth.role === 'manager'}
+									<div class="flex flex-wrap gap-3">
+										<Button type="submit" variant="secondary">Save task</Button>
+										<button
+											class="inline-flex items-center justify-center rounded-full border border-line px-4 py-2.5 text-sm font-semibold text-danger transition hover:bg-danger/5"
+											type="submit"
+											formaction="?/deleteTask"
+										>
+											Delete task
+										</button>
+									</div>
+								{/if}
 							</div>
 						</form>
 					{/each}
@@ -198,39 +204,47 @@
 			independent forms cleanly.
 		</p>
 
-		<form class="mt-6 space-y-5" method="POST" action="?/createTask">
-			{#if form?.intent === 'create-task' && form?.message}
-				<div
-					class="rounded-3xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
-				>
-					{form.message}
-				</div>
-			{/if}
+		{#if data.auth.role === 'admin' || data.auth.role === 'manager'}
+			<form class="mt-6 space-y-5" method="POST" action="?/createTask">
+				{#if form?.intent === 'create-task' && form?.message}
+					<div
+						class="rounded-3xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
+					>
+						{form.message}
+					</div>
+				{/if}
 
-			<Input
-				id="title"
-				name="title"
-				label="Title"
-				placeholder="Finalize launch checklist"
-				required
-				value={form?.intent === 'create-task' ? form.form?.title : ''}
-				error={form?.intent === 'create-task'
-					? form.errors?.title?.[0]
-					: undefined}
-			/>
+				<Input
+					id="title"
+					name="title"
+					label="Title"
+					placeholder="Finalize launch checklist"
+					required
+					value={form?.intent === 'create-task' ? form.form?.title : ''}
+					error={form?.intent === 'create-task'
+						? form.errors?.title?.[0]
+						: undefined}
+				/>
 
-			<Textarea
-				id="details"
-				name="details"
-				label="Details"
-				placeholder="Describe what good completion looks like."
-				value={form?.intent === 'create-task' ? form.form?.details : ''}
-				error={form?.intent === 'create-task'
-					? form.errors?.details?.[0]
-					: undefined}
-			/>
+				<Textarea
+					id="details"
+					name="details"
+					label="Details"
+					placeholder="Describe what good completion looks like."
+					value={form?.intent === 'create-task' ? form.form?.details : ''}
+					error={form?.intent === 'create-task'
+						? form.errors?.details?.[0]
+						: undefined}
+				/>
 
-			<Button type="submit" block>Add task</Button>
-		</form>
+				<Button type="submit" block>Add task</Button>
+			</form>
+		{:else}
+			<div
+				class="mt-6 rounded-3xl border border-dashed border-line bg-canvas/60 px-4 py-6 text-sm text-muted"
+			>
+				Your role can view task records but cannot create or update them.
+			</div>
+		{/if}
 	</aside>
 </section>

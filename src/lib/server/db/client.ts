@@ -1,8 +1,8 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 
-import { getServerEnv } from '$config/env.server';
-import * as schema from '$server/db/schema';
+import { getServerEnv } from '../../config/env.server';
+import * as schema from './schema';
 
 let pool: Pool | null = null;
 let db: ReturnType<typeof drizzle<typeof schema>> | null = null;

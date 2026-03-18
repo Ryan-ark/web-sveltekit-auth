@@ -3,15 +3,22 @@ import { fail, isRedirect, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
 import { projectStatuses } from '$config/app';
+import { requirePermission } from '$server/auth/guards';
 import { projectService } from '$server/features/projects/project.service';
 import { getHttpErrorDetails } from '$server/shared/errors/http-error-map';
 
-export const load: PageServerLoad = async () => ({
-	statuses: projectStatuses
-});
+export const load: PageServerLoad = async (event) => {
+	requirePermission(event, 'create-projects');
+
+	return {
+		statuses: projectStatuses
+	};
+};
 
 export const actions: Actions = {
-	default: async ({ request }) => {
+	default: async (event) => {
+		const actor = requirePermission(event, 'create-projects');
+		const { request } = event;
 		const formData = await request.formData();
 		const values = {
 			name: String(formData.get('name') ?? ''),
@@ -20,7 +27,7 @@ export const actions: Actions = {
 		};
 
 		try {
-			const project = await projectService.createProject(values);
+			const project = await projectService.createProject(actor, values);
 			throw redirect(303, `/projects/${project.id}`);
 		} catch (error) {
 			if (isRedirect(error)) {

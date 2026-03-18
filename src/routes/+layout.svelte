@@ -1,9 +1,11 @@
 <script lang="ts">
 	import '../app.css';
+	import type { LayoutData } from './$types';
 	import favicon from '$lib/assets/favicon.svg';
 	import { appConfig } from '$config/app';
 
-	let { children } = $props();
+	let { data, children }: { data: LayoutData; children: import('svelte').Snippet } =
+		$props();
 </script>
 
 <svelte:head>
@@ -21,7 +23,7 @@
 				>{appConfig.name}</a
 			>
 			<p class="mt-1 text-sm text-muted">
-				Feature-first SvelteKit CRUD starter for local and Vercel deployment.
+				Role-aware SvelteKit workspace secured with server-validated sessions.
 			</p>
 		</div>
 
@@ -34,10 +36,39 @@
 				class="rounded-full border border-line px-4 py-2 no-underline transition hover:border-brand hover:bg-brand-soft/40"
 				href="/projects">Projects</a
 			>
-			<a
-				class="rounded-full border border-line px-4 py-2 no-underline transition hover:border-brand hover:bg-brand-soft/40"
-				href="/projects/create">New Project</a
-			>
+			{#if data.auth.permissions.canCreateProjects}
+				<a
+					class="rounded-full border border-line px-4 py-2 no-underline transition hover:border-brand hover:bg-brand-soft/40"
+					href="/projects/create">New Project</a
+				>
+			{/if}
+			{#if data.auth.permissions.canManageUsers}
+				<a
+					class="rounded-full border border-line px-4 py-2 no-underline transition hover:border-brand hover:bg-brand-soft/40"
+					href="/users">Users</a
+				>
+			{/if}
+			{#if data.auth.isAuthenticated && data.auth.user}
+				<div
+					class="rounded-full border border-line/80 bg-white/80 px-4 py-2 text-ink"
+				>
+					{data.auth.user.name}
+					<span class="text-muted">({data.auth.role})</span>
+				</div>
+				<form method="POST" action="/logout">
+					<button
+						class="rounded-full border border-line px-4 py-2 text-sm font-semibold transition hover:border-brand hover:bg-brand-soft/40"
+						type="submit"
+					>
+						Logout
+					</button>
+				</form>
+			{:else}
+				<a
+					class="rounded-full border border-line px-4 py-2 no-underline transition hover:border-brand hover:bg-brand-soft/40"
+					href="/login">Login</a
+				>
+			{/if}
 		</nav>
 	</header>
 

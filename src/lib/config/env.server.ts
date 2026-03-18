@@ -1,4 +1,5 @@
-import { env } from '$env/dynamic/private';
+import 'dotenv/config';
+
 import { z } from 'zod';
 
 const envSchema = z.object({
@@ -13,7 +14,14 @@ const envSchema = z.object({
 	NODE_ENV: z
 		.enum(['development', 'test', 'production'])
 		.default('development'),
-	APP_ENV: z.enum(['local', 'preview', 'production']).default('local')
+	APP_ENV: z.enum(['local', 'preview', 'production']).default('local'),
+	BETTER_AUTH_SECRET: z
+		.string()
+		.min(32, 'BETTER_AUTH_SECRET must be at least 32 characters long.'),
+	BETTER_AUTH_URL: z.url('BETTER_AUTH_URL must be a valid URL.'),
+	BOOTSTRAP_ADMIN_EMAIL: z.email().optional(),
+	BOOTSTRAP_ADMIN_PASSWORD: z.string().min(12).optional(),
+	BOOTSTRAP_ADMIN_NAME: z.string().min(2).optional()
 });
 
 export type ServerEnv = z.infer<typeof envSchema>;
@@ -25,7 +33,7 @@ export function getServerEnv(): ServerEnv {
 		return cachedEnv;
 	}
 
-	const parsed = envSchema.safeParse(env);
+	const parsed = envSchema.safeParse(process.env);
 
 	if (!parsed.success) {
 		const details = parsed.error.issues.map(

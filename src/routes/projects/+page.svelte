@@ -17,9 +17,11 @@
 		</p>
 	</div>
 
-	<a href="/projects/create" class="shrink-0">
-		<Button>Create project</Button>
-	</a>
+	{#if data.auth.permissions.canCreateProjects}
+		<a href="/projects/create" class="shrink-0">
+			<Button>Create project</Button>
+		</a>
+	{/if}
 </section>
 
 <section class="mt-8">
@@ -29,9 +31,11 @@
 			copy="Create the first project to initialize the relational CRUD flow and seed more sample data later."
 		>
 			{#snippet action()}
-				<a href="/projects/create">
-					<Button>Create project</Button>
-				</a>
+				{#if data.auth.permissions.canCreateProjects}
+					<a href="/projects/create">
+						<Button>Create project</Button>
+					</a>
+				{/if}
 			{/snippet}
 		</EmptyState>
 	{:else}
